@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ruby -Ilib test/spin_frontend_test.rb
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+gem build --quiet spin-frontend.gemspec -o "$WORK/spin-frontend.gem"
+gem install --local --no-document --quiet --install-dir "$WORK/gems" "$WORK/spin-frontend.gem"
+GEM_HOME="$WORK/gems" GEM_PATH="$WORK/gems" ruby -e 'require "spin-frontend"; require "spin_frontend"; abort unless SpinFrontend::VERSION == "0.1.0" && SpinFrontend::Generator && SpinFrontend::Adoption'
+if [ -n "${SPINEL_ROOT:-}" ] && [ -x "$SPINEL_ROOT/bin/spinel" ]; then
+  "$SPINEL_ROOT/bin/spinel" -I "$PWD/lib" test/spinel_check.rb -o "$WORK/spinel_check"
+  "$WORK/spinel_check"
+fi
