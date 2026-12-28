@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require "spin_frontend"
 
 raise "bad version" unless SpinFrontend::VERSION == "0.1.1"
