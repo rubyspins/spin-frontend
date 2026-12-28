@@ -40,7 +40,7 @@ class SpinFrontendTest < Minitest::Test
     with_generator do |generator, root|
       File.unlink(File.join(root, "frontend", "package.json"))
       assert_raises(Errno::ENOENT) { generator.generate("sample", path: root, out: StringIO.new) }
-      assert_equal ["frontend", "road"], Dir.children(root).sort
+      assert_equal %w[frontend road], Dir.children(root).sort
     end
   end
 
@@ -48,16 +48,16 @@ class SpinFrontendTest < Minitest::Test
     Dir.mktmpdir do |root|
       package = File.join(root, "package.json")
       File.write(package, "old")
-      args = { additions: {"vite.road.ts" => "config"}, replacement: ["package.json", "old", "new"], out: StringIO.new }
+      args = { additions: { "vite.road.ts" => "config" }, replacement: ["package.json", "old", "new"], out: StringIO.new }
       SpinFrontend::Adoption.apply(root, **args, dry_run: true)
       assert_equal ["package.json"], Dir.children(root)
       SpinFrontend::Adoption.apply(root, **args)
       assert_equal "new", File.read(package)
       assert_equal "config", File.read(File.join(root, "vite.road.ts"))
-      SpinFrontend::Adoption.apply(root, **args.merge(replacement: ["package.json", "new", "new"]))
+      SpinFrontend::Adoption.apply(root, **args, replacement: ["package.json", "new", "new"])
       assert_raises(ArgumentError) { SpinFrontend::Adoption.apply(root, **args) }
       assert_raises(ArgumentError) do
-        SpinFrontend::Adoption.apply(root, **args.merge(additions: {"vite.road.ts" => "changed"}, replacement: ["package.json", "new", "new"]))
+        SpinFrontend::Adoption.apply(root, **args, additions: { "vite.road.ts" => "changed" }, replacement: ["package.json", "new", "new"])
       end
       assert_equal "config", File.read(File.join(root, "vite.road.ts"))
     end

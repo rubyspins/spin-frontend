@@ -16,12 +16,10 @@ module SpinFrontend
 
     def list_files(dir)
       File.readlines(File.join(dir, "FILES"), chomp: true)
-          .reject { |line| line.empty? || line.start_with?("#") }
+        .reject { |line| line.empty? || line.start_with?("#") }
     end
 
-    def frontend_entries
-      entries(@frontend_dir)
-    end
+    def frontend_entries = entries(@frontend_dir)
 
     def road_entries
       entries(@road_dir) + frontend_entries.map do |entry|
@@ -29,13 +27,9 @@ module SpinFrontend
       end
     end
 
-    def camel(name)
-      name.split(/[-_]/).map(&:capitalize).join
-    end
+    def camel(name) = name.split(/[-_]/).map(&:capitalize).join
 
-    def render(text, name)
-      text.gsub("Inventory", camel(name)).gsub("inventory", name)
-    end
+    def render(text, name) = text.gsub("Inventory", camel(name)).gsub("inventory", name)
 
     def generate(name, path: Dir.pwd, dry_run: false, out: $stdout)
       unless NAME.match?(name)
@@ -88,9 +82,8 @@ module SpinFrontend
 
     def entries(dir)
       list_files(dir).map do |rel|
-        unless SpinFrontend.safe_relative?(rel)
-          raise ArgumentError, "invalid template path: #{rel}"
-        end
+        raise ArgumentError, "invalid template path: #{rel}" unless SpinFrontend.safe_relative?(rel)
+
         {
           path: rel,
           source: File.join(dir, rel),
@@ -100,9 +93,9 @@ module SpinFrontend
     end
 
     def refuse_existing(dest)
-      if File.exist?(dest) || File.symlink?(dest)
-        raise ArgumentError, "#{dest} exists already: choose another name or --path"
-      end
+      return unless File.exist?(dest) || File.symlink?(dest)
+
+      raise ArgumentError, "#{dest} exists already: choose another name or --path"
     end
   end
 
@@ -112,8 +105,9 @@ module SpinFrontend
   end
 
   def self.quote(path)
-    return path if path.match?(/\A[a-zA-Z0-9_\.\/\-]+\z/)
-    %("#{path.gsub(/["\\\$\x60]/) { |char| "\\" + char }}")
+    return path if path.match?(%r{\A[a-zA-Z0-9_./-]+\z})
+
+    %("#{path.gsub(/["\\$\x60]/) { |char| "\\" + char }}")
   end
 
   # Common instructions for adapters following Road's default frontend contract.
