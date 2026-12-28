@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export RUBYOPT="--enable-frozen-string-literal ${RUBYOPT:-}" # as Spinel does
 cd "$(dirname "$0")/.."
 ruby -Ilib test/spin_frontend_test.rb
 WORK=$(mktemp -d)
