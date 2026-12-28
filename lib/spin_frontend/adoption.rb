@@ -20,9 +20,8 @@ module SpinFrontend
       pending = additions.reject do |path, content|
         file = File.join(root, path)
         next false unless File.exist?(file) || File.symlink?(file)
-        unless File.file?(file) && !File.symlink?(file) && File.binread(file) == content
-          raise ArgumentError, "refusing to overwrite existing #{path}"
-        end
+        raise ArgumentError, "refusing to overwrite existing #{path}" unless File.file?(file) && !File.symlink?(file) && File.binread(file) == content
+
         true
       end
       verify_original(target, original)
@@ -71,9 +70,9 @@ module SpinFrontend
     end
 
     def verify_original(target, original)
-      unless File.file?(target) && !File.symlink?(target) && File.binread(target) == original
-        raise ArgumentError, "refusing to replace changed file: #{File.basename(target)}"
-      end
+      return if File.file?(target) && !File.symlink?(target) && File.binread(target) == original
+
+      raise ArgumentError, "refusing to replace changed file: #{File.basename(target)}"
     end
   end
 end
