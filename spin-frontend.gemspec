@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
     "changelog_uri" => "#{spec.homepage}/blob/main/CHANGELOG.md",
     "rubygems_mfa_required" => "true"
   }
-  spec.required_ruby_version = ">= 3.2"
+  spec.required_ruby_version = ">= 3.4"
   spec.files = %w[README.md CHANGELOG.md LICENSE spin.toml spin-frontend.rb spin_frontend.rb] +
                Dir.glob("lib/**/*.rb", base: __dir__).sort
   spec.require_paths = ["lib"]
