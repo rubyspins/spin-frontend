@@ -1,5 +1,5 @@
 require "spin_frontend"
 
-raise "bad version" unless SpinFrontend::VERSION == "0.1.1"
+raise "bad version" unless SpinFrontend::VERSION == "0.1.2"
 
 puts "spin_frontend #{SpinFrontend::VERSION}: ok"
